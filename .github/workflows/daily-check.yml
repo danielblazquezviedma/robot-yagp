@@ -2,9 +2,8 @@ name: YAGP Daily Check
 
 on:
   schedule:
-    # 8:00 AM hora de Madrid (7:00 UTC en invierno, 6:00 UTC en verano)
-    # Se ejecuta a las 6:00 UTC y 7:00 UTC para cubrir ambos husos
-    - cron: '0 6,7 * * *'
+    # 10:00 AM hora de Madrid (8:00 UTC en verano, 9:00 UTC en invierno)
+    - cron: '0 8,9 * * *'
   workflow_dispatch:
 
 jobs:
@@ -28,8 +27,5 @@ jobs:
         env:
           YAGP_USER: ${{ secrets.YAGP_USER }}
           YAGP_PASS: ${{ secrets.YAGP_PASS }}
-          NOTIFY_EMAIL: ${{ secrets.NOTIFY_EMAIL }}
-          NOTIFY_PHONE: ${{ secrets.NOTIFY_PHONE }}
-          SMTP_USER: ${{ secrets.SMTP_USER }}
-          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          WHATSAPP_APIKEY: ${{ secrets.WHATSAPP_APIKEY }}
         run: npm start
