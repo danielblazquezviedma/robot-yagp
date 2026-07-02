@@ -9,7 +9,7 @@ const RECIPIENT_EMAIL = 'kathytasgn@gmail.com';
 const SMTP_USER = process.env.SMTP_USER || '';
 const SMTP_PASS = process.env.SMTP_PASS || '';
 
-const TARGET_KEYWORDS = ['barcelona', 'barna'];
+const PLACEHOLDER_VALUE = '00000000-0000-0000-0000-000000000000';
 
 const transporter = SMTP_USER && SMTP_PASS ? nodemailer.createTransport({
   host: 'smtp.gmail.com',
@@ -61,25 +61,23 @@ async function main() {
     console.log('[BOT] Opciones disponibles:');
     options.forEach((o) => console.log(`  - ${o.text}`));
 
-    const textLower = options.map((o) => o.text.toLowerCase());
-    const found = TARGET_KEYWORDS.some((kw) =>
-      textLower.some((t) => t.includes(kw))
-    );
+    const realOptions = options.filter((o) => o.value !== PLACEHOLDER_VALUE);
+    const available = realOptions.map((o) => o.text).filter(Boolean);
 
     const dateStr = new Date().toLocaleString('es-ES', {
       timeZone: 'Europe/Madrid',
     });
-    const optionsList = options.map((o) => `• ${o.text}`).join('\n');
+    const allOptionsList = options.map((o) => `• ${o.text}`).join('\n');
 
-    if (found) {
-      const subject = 'YAGP BARCELONA DISPONIBLE';
-      const body = `Se ha detectado "Barcelona" en el selector.\n\nFecha: ${dateStr}\n\nOpciones:\n${optionsList}`;
-      console.log(`[BOT] ${subject}`);
+    if (available.length > 0) {
+      const subject = 'YAGP - Ubicaciones disponibles';
+      const body = `Se han detectado ubicaciones en el selector.\n\nFecha: ${dateStr}\n\nUbicaciones:\n${available.join(', ')}\n\nTodas las opciones:\n${allOptionsList}`;
+      console.log(`[BOT] Ubicaciones disponibles: ${available.join(', ')}`);
       await sendEmail(subject, body);
     } else {
-      const subject = 'YAGP Barcelona NO disponible';
-      const body = `No se ha encontrado Barcelona.\n\nFecha: ${dateStr}\n\nOpciones actuales:\n${optionsList}`;
-      console.log(`[BOT] ${subject}`);
+      const subject = 'YAGP - Sin ubicaciones disponibles';
+      const body = `No hay ubicaciones disponibles aún.\n\nFecha: ${dateStr}\n\nOpción actual:\n${allOptionsList}`;
+      console.log(`[BOT] Sin ubicaciones disponibles`);
       await sendEmail(subject, body);
     }
 
