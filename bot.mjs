@@ -48,13 +48,7 @@ async function sendSMS(subject, body) {
     return;
   }
 
-  // Gateways email→SMS para operadores españoles
-  const gateways = [
-    `${NOTIFY_PHONE}@movistar.es`,
-    `${NOTIFY_PHONE}@vodafone.es`,
-    `${NOTIFY_PHONE}@orange.es`,
-    `${NOTIFY_PHONE}@yoigo.es`,
-  ];
+  const gateway = `${NOTIFY_PHONE}@vodafone.es`;
 
   const transporter = nodemailer.createTransport({
     host: SMTP_HOST,
@@ -63,19 +57,17 @@ async function sendSMS(subject, body) {
     auth: { user: SMTP_USER, pass: SMTP_PASS },
   });
 
-  for (const to of gateways) {
-    try {
-      await transporter.sendMail({
-        from: SMTP_USER,
-        to,
-        subject: '',
-        text: `${subject}\n\n${body}`.slice(0, 140),
-      });
-    } catch (e) {
-      console.log(`[SMS] Fallo al enviar a ${to}: ${e.message}`);
-    }
+  try {
+    await transporter.sendMail({
+      from: SMTP_USER,
+      to: gateway,
+      subject: '',
+      text: `${subject}\n\n${body}`.slice(0, 140),
+    });
+    console.log('[SMS] SMS enviado a', gateway);
+  } catch (e) {
+    console.log(`[SMS] Fallo al enviar SMS: ${e.message}`);
   }
-  console.log('[SMS] Intentos de SMS enviados a', gateways.join(', '));
 }
 
 // ── Bot ──────────────────────────────────────────────────────────────────────
