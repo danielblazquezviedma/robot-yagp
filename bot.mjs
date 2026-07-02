@@ -1,25 +1,37 @@
 import { chromium } from 'playwright';
+import nodemailer from 'nodemailer';
 
 const LOGIN_URL = 'https://yagp.dancecompgenie.com/Dance-Competition/default.aspx?action=master-form';
 const USERNAME = process.env.YAGP_USER || 'kathytasgn@hotmail.com';
 const PASSWORD = process.env.YAGP_PASS || '2468910';
 
-const WHATSAPP_PHONE = '34687272988';
-const WHATSAPP_APIKEY = process.env.WHATSAPP_APIKEY || '';
+const RECIPIENT_EMAIL = 'kathytasgn@gmail.com';
+const SMTP_USER = process.env.SMTP_USER || '';
+const SMTP_PASS = process.env.SMTP_PASS || '';
 
 const TARGET_KEYWORDS = ['barcelona', 'barna'];
 
-async function sendWhatsApp(message) {
-  if (!WHATSAPP_APIKEY) {
-    console.log('[WA] WHATSAPP_APIKEY no configurado. Mensaje:\n' + message);
+const transporter = SMTP_USER && SMTP_PASS ? nodemailer.createTransport({
+  host: 'smtp.gmail.com',
+  port: 465,
+  secure: true,
+  auth: { user: SMTP_USER, pass: SMTP_PASS },
+}) : null;
+
+async function sendEmail(subject, body) {
+  if (!transporter) {
+    console.log('[EMAIL] SMTP no configurado.');
+    console.log(`[EMAIL] Asunto: ${subject}`);
+    console.log(`[EMAIL] Cuerpo: ${body}`);
     return;
   }
-
-  const url = `https://api.callmebot.com/whatsapp.php?phone=${WHATSAPP_PHONE}&text=${encodeURIComponent(message)}&apikey=${WHATSAPP_APIKEY}`;
-
-  const res = await fetch(url);
-  const text = await res.text();
-  console.log('[WA] Respuesta Callmebot:', text);
+  await transporter.sendMail({
+    from: SMTP_USER,
+    to: RECIPIENT_EMAIL,
+    subject,
+    text: body,
+  });
+  console.log('[EMAIL] Enviado a', RECIPIENT_EMAIL);
 }
 
 async function main() {
@@ -60,19 +72,21 @@ async function main() {
     const optionsList = options.map((o) => `• ${o.text}`).join('\n');
 
     if (found) {
-      const msg = `🎯 YAGP BARCELONA DISPONIBLE\n\nSe ha detectado "Barcelona" en el selector.\n\nFecha: ${dateStr}\n\nOpciones:\n${optionsList}`;
-      console.log(`[BOT] 🎯 BARCELONA DISPONIBLE`);
-      await sendWhatsApp(msg);
+      const subject = 'YAGP BARCELONA DISPONIBLE';
+      const body = `Se ha detectado "Barcelona" en el selector.\n\nFecha: ${dateStr}\n\nOpciones:\n${optionsList}`;
+      console.log(`[BOT] ${subject}`);
+      await sendEmail(subject, body);
     } else {
-      const msg = `❌ YAGP Barcelona NO disponible\n\nFecha: ${dateStr}\n\nOpciones actuales:\n${optionsList}`;
-      console.log(`[BOT] ❌ No disponible`);
-      await sendWhatsApp(msg);
+      const subject = 'YAGP Barcelona NO disponible';
+      const body = `No se ha encontrado Barcelona.\n\nFecha: ${dateStr}\n\nOpciones actuales:\n${optionsList}`;
+      console.log(`[BOT] ${subject}`);
+      await sendEmail(subject, body);
     }
 
     console.log('[BOT] Proceso completado.');
   } catch (err) {
     console.error('[BOT] Error:', err.message);
-    await sendWhatsApp(`⚠️ YAGP Bot - Error\n\n${err.message}`).catch(() => {});
+    await sendEmail('YAGP Bot - Error', err.message).catch(() => {});
   } finally {
     await browser.close();
   }

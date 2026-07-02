@@ -27,5 +27,6 @@ jobs:
         env:
           YAGP_USER: ${{ secrets.YAGP_USER }}
           YAGP_PASS: ${{ secrets.YAGP_PASS }}
-          WHATSAPP_APIKEY: ${{ secrets.WHATSAPP_APIKEY }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
         run: npm start
